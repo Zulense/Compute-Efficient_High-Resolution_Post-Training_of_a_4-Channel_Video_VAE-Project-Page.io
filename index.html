@@ -1,0 +1,1489 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Compute-Efficient High-Resolution Post-Training of a 4-Channel Video VAE</title>
+  <meta name="description" content="Project page for Compute-Efficient High-Resolution Post-Training of a 4-Channel Video VAE: Fidelity, Temporal Trade-Offs, and Generalization Analysis by Manish Kumar (Zulense)." />
+
+  <!-- Fonts: Inter (UI), Newsreader (Academic Serif), JetBrains Mono (Code/Metrics) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            serif: ['Newsreader', 'Georgia', 'serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Chart.js for Interactive Benchmarks -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body id="top" class="bg-white text-slate-800 font-sans antialiased selection:bg-indigo-100 selection:text-indigo-900 overflow-x-hidden">
+
+  <!-- =========================================================
+       STICKY NAVIGATION BAR
+       ========================================================= -->
+  <header class="sticky top-0 z-40 bg-white/85 backdrop-blur-md border-b border-slate-200/80">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-4">
+      <a href="#top" class="flex items-center gap-2 font-semibold text-slate-900 tracking-tight shrink-0">
+        <span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span>
+        <span class="text-sm sm:text-base">LeanVAE Stage 2</span>
+        <span class="hidden sm:inline-block text-xs font-mono font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200">4-ch • 39.8M</span>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600">
+        <a href="#abstract" class="hover:text-indigo-700 transition-colors">Abstract</a>
+        <a href="#findings" class="hover:text-indigo-700 transition-colors">Findings</a>
+        <a href="#method" class="hover:text-indigo-700 transition-colors">Method</a>
+        <a href="#benchmarks" class="hover:text-indigo-700 transition-colors">Benchmarks</a>
+        <a href="#qualitative" class="hover:text-indigo-700 transition-colors">Qualitative</a>
+        <a href="#code" class="hover:text-indigo-700 transition-colors">Code</a>
+        <a href="#bibtex" class="hover:text-indigo-700 transition-colors">BibTeX</a>
+      </nav>
+
+      <a href="https://huggingface.co/zulense/Compute-Efficient_High-Resolution_Post-Training_of_a_4-Channel_Video_VAE" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-900 hover:bg-indigo-700 text-white text-xs font-medium transition-colors shrink-0">
+        <span>Weights</span>
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
+        </svg>
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <!-- =========================================================
+         HERO SECTION & KPI SUMMARY
+         ========================================================= -->
+    <section class="relative pt-14 pb-16 sm:pt-20 sm:pb-20 bg-gradient-to-b from-slate-50 via-white to-white border-b border-slate-200/80">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+        <div class="inline-flex flex-wrap items-center justify-center gap-2 px-3.5 py-1 rounded-full bg-indigo-50 border border-indigo-200/80 text-indigo-800 text-xs font-medium mb-6">
+          <span>Technical Report • December 2026</span>
+          <span class="text-indigo-300">•</span>
+          <span>OpenVid-1M • 512&times;512&times;17 • 48 A100 GPU-Hours</span>
+        </div>
+
+        <h1 class="font-serif text-3xl sm:text-5xl font-semibold text-slate-900 tracking-tight leading-tight">
+          Compute-Efficient High-Resolution Post-Training of a 4-Channel Video VAE
+        </h1>
+        <p class="mt-3 font-serif italic text-lg sm:text-2xl text-slate-600">
+          Fidelity, Temporal Trade-Offs, and Generalization Analysis
+        </p>
+
+        <!-- Author & Affiliation -->
+        <div class="mt-6 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-sm sm:text-base text-slate-700">
+          <a href="https://zulense.com" target="_blank" rel="noopener noreferrer" class="font-semibold text-slate-900 hover:text-indigo-700 transition-colors">
+            Manish Kumar
+          </a>
+          <span class="text-slate-300">|</span>
+          <a href="https://zulense.com" target="_blank" rel="noopener noreferrer" class="text-indigo-700 hover:underline">zulense.com</a>
+          <span class="text-slate-300">|</span>
+          <a href="mailto:manish@lab.zulense.com" class="font-mono text-xs sm:text-sm text-slate-600 hover:text-indigo-700 transition-colors">manish@lab.zulense.com</a>
+        </div>
+
+        <!-- Action Pill Buttons -->
+        <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+          <a href="#abstract" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium shadow-sm transition-all">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
+            </svg>
+            <span>Paper Overview</span>
+          </a>
+
+          <a href="https://huggingface.co/zulense/Compute-Efficient_High-Resolution_Post-Training_of_a_4-Channel_Video_VAE" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium shadow-sm transition-all">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+            </svg>
+            <span>Hugging Face Weights</span>
+          </a>
+
+          <a href="https://github.com/Zulense/Compute-Efficient_High-Resolution_Post-Training_of_a_4-Channel_Video_VAE" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium shadow-sm transition-all">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+            </svg>
+            <span>Github Code</span>
+          </a>
+
+          <a href="#code" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 text-sm font-medium shadow-sm transition-all">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 6.75L22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3l-4.5 16.5" />
+            </svg>
+            <span>Quickstart Code</span>
+          </a>
+
+          <a href="#bibtex" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 text-sm font-medium shadow-sm transition-all">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 8.25h9m-9 3H12m-9.75 1.51c0 1.6 1.123 2.994 2.707 3.227 1.129.166 2.27.293 3.423.379.35.026.67.21.865.501L12 21l2.755-4.133a1.14 1.14 0 01.865-.501 48.172 48.172 0 003.423-.379c1.584-.233 2.707-1.626 2.707-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0012 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018z" />
+            </svg>
+            <span>BibTeX</span>
+          </a>
+        </div>
+
+        <!-- 5 KPI Highlight Cards -->
+        <div class="mt-12 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4 text-left">
+          <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm">
+            <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">PSNR (512 clips)</p>
+            <p class="mt-1 font-mono text-xl sm:text-2xl font-bold text-slate-900">26.14 <span class="text-xs font-normal text-slate-500">dB</span></p>
+            <p class="mt-1 text-xs font-medium text-emerald-700">+0.79 dB vs. Base</p>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm">
+            <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">VGG-16 LPIPS</p>
+            <p class="mt-1 font-mono text-xl sm:text-2xl font-bold text-slate-900">0.1549</p>
+            <p class="mt-1 text-xs font-medium text-emerald-700">-11.6% perceptual err</p>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm">
+            <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Temporal tL1</p>
+            <p class="mt-1 font-mono text-xl sm:text-2xl font-bold text-slate-900">0.0186</p>
+            <p class="mt-1 text-xs font-medium text-emerald-700">-15.8% less flicker</p>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm">
+            <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Throughput</p>
+            <p class="mt-1 font-mono text-xl sm:text-2xl font-bold text-slate-900">~353 <span class="text-xs font-normal text-slate-500">fps</span></p>
+            <p class="mt-1 text-xs font-medium text-slate-600">48.1 ms • 1.13 GB VRAM</p>
+          </div>
+
+          <div class="col-span-2 sm:col-span-1 p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200 shadow-sm">
+            <p class="text-xs font-medium text-indigo-700 uppercase tracking-wider">DiT Scale (1/&sigma;)</p>
+            <p class="mt-1 font-mono text-xl sm:text-2xl font-bold text-indigo-950">0.7775</p>
+            <p class="mt-1 text-xs font-medium text-indigo-700">&sigma;=1.2862 • 48 GPU-hrs</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         1. ABSTRACT & 3 PRACTICAL FINDINGS
+         ========================================================= -->
+    <section id="abstract" class="py-16 sm:py-20 bg-white">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-slate-900 text-center">Abstract</h2>
+        <div class="mt-6 p-6 sm:p-8 rounded-2xl bg-slate-50 border border-slate-200/80 text-slate-700 text-sm sm:text-base leading-relaxed space-y-4">
+          <p>
+            Compact 4-channel video variational autoencoders (VAEs) offer low inference latency and minimal memory overhead for latent video diffusion models, yet adapting pretrained checkpoints to higher spatial resolutions without sacrificing reconstruction quality or temporal coherence remains under-documented. In this technical report, we present a compute-efficient <strong>Stage 2 post-training recipe</strong> for adapting the <strong>39.8M-parameter 4-channel LeanVAE</strong> to <strong>512&times;512</strong> resolution over 17-frame video clips from OpenVid-1M within a <strong>48 A100 GPU-hour</strong> budget.
+          </p>
+          <p>
+            Evaluated across 512 validation clips, our Stage 2 model simultaneously improves pixel fidelity (<strong>25.35 &rarr; 26.14 dB PSNR</strong>, +0.79 dB; -9.2% L1), structural similarity (<strong>0.7503 &rarr; 0.7690 SSIM</strong>, +0.0187), perceptual sharpness (<strong>-11.6% LPIPS</strong>), and frame-to-frame temporal flicker (<strong>-15.8% tL1</strong>) while maintaining real-time throughput (<strong>48.1 ms</strong> per 17-frame clip, ~353 fps) within <strong>1.13 GB peak VRAM</strong>. Matched native cross-resolution and cross-length evaluations further confirm scale-invariant spatial transfer (256 &rarr; 384 &rarr; 512) and delineate a clear temporal extrapolation horizon at 2&times; and 3&times; training clip length (33 and 49 frames).
+          </p>
+        </div>
+
+        <!-- 3 Practical Findings -->
+        <div id="findings" class="mt-14 scroll-mt-20">
+          <h3 class="font-serif text-xl sm:text-2xl font-semibold text-slate-900 text-center">Three Practical Findings for Video VAE Practitioners</h3>
+          <div class="mt-6 grid grid-cols-1 md:grid-cols-3 gap-5">
+            <!-- Finding 1 -->
+            <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm flex flex-col">
+              <div class="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 font-mono font-bold text-sm flex items-center justify-center mb-3">01</div>
+              <h4 class="font-semibold text-slate-900">Epoch-1 Compute Saturation</h4>
+              <p class="mt-2 text-sm text-slate-600 leading-relaxed flex-1">
+                <strong>97%</strong> of the PSNR gain (+0.77 of +0.79 dB), <strong>94%</strong> of SSIM, <strong>95%</strong> of LPIPS reduction, and <strong>100%</strong> of tL1 flicker reduction saturate within <strong>Epoch 1 (~24 A100 GPU-hours)</strong>. Epoch 2 yields only marginal spatial polish (+0.02 dB).
+              </p>
+            </div>
+
+            <!-- Finding 2 -->
+            <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm flex flex-col">
+              <div class="w-9 h-9 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 font-mono font-bold text-sm flex items-center justify-center mb-3">02</div>
+              <h4 class="font-semibold text-slate-900">2D-Fidelity vs. 3D-rFVD Trade-Off</h4>
+              <p class="mt-2 text-sm text-slate-600 leading-relaxed flex-1">
+                Initializing the 3D GAN discriminator from scratch coincides with early saturation (<span class="font-mono text-xs">L_D &approx; 8.9e-5</span>) and rising I3D rFVD (<strong>46.02 &rarr; 72.47</strong>), even as PSNR, SSIM, LPIPS, and tL1 all improve monotonically.
+              </p>
+            </div>
+
+            <!-- Finding 3 -->
+            <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm flex flex-col">
+              <div class="w-9 h-9 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-700 font-mono font-bold text-sm flex items-center justify-center mb-3">03</div>
+              <h4 class="font-semibold text-slate-900">Latent Drift &amp; DiT Scaling</h4>
+              <p class="mt-2 text-sm text-slate-600 leading-relaxed flex-1">
+                Joint fine-tuning shifts token coordinates by <strong>33.2% Rel. L2</strong> (CosSim <strong>0.9310</strong>), requiring latent re-caching for frozen DiTs. The marginal distribution tightens (&sigma;=1.2862, &mu;=0.0780), giving DiT scale <strong class="font-mono">1/&sigma; = 0.7775</strong>.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         2. ARCHITECTURE & FULL-CLIP PATHWAY
+         ========================================================= -->
+    <section id="method" class="py-16 sm:py-20 bg-slate-50 border-y border-slate-200/80">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-3xl mx-auto">
+          <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-slate-900">Architecture &amp; Full-Clip Inference Path</h2>
+          <p class="mt-3 text-sm sm:text-base text-slate-600">
+            4-channel LeanVAE compresses 17-frame 512&times;512 video clips by <strong>4&times;8&times;8</strong> via discrete wavelet decomposition (DWT/IDWT) and an ISTA latent bottleneck into compact <code class="font-mono text-xs bg-white px-1.5 py-0.5 rounded border border-slate-200">(4, 5, 64, 64)</code> latents.
+          </p>
+        </div>
+
+        <!-- Inline Responsive SVG Architecture Diagram -->
+        <div class="mt-8 p-4 sm:p-6 rounded-2xl bg-white border border-slate-200 shadow-sm overflow-x-auto">
+          <svg viewBox="0 0 980 210" class="w-full min-w-[680px] h-auto" role="img" aria-label="LeanVAE Full-Clip Deterministic Forward Pipeline">
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b" />
+              </marker>
+              <linearGradient id="latentGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#4f46e5" />
+                <stop offset="100%" stop-color="#3730a3" />
+              </linearGradient>
+            </defs>
+
+            <!-- Input Video -->
+            <rect x="12" y="48" width="128" height="96" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" />
+            <text x="76" y="80" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="#0f172a">Input Clip x</text>
+            <text x="76" y="102" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#475569">(3, 17, 512, 512)</text>
+            <text x="76" y="122" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" fill="#64748b">Normalized [-0.5, 0.5]</text>
+
+            <line x1="140" y1="96" x2="168" y2="96" stroke="#64748b" stroke-width="1.8" marker-end="url(#arrow)" />
+
+            <!-- DWT -->
+            <rect x="172" y="56" width="84" height="80" rx="12" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5" />
+            <text x="214" y="92" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="#1e3a8a">DWT</text>
+            <text x="214" y="112" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" fill="#3b82f6">Patcher</text>
+
+            <line x1="256" y1="96" x2="284" y2="96" stroke="#64748b" stroke-width="1.8" marker-end="url(#arrow)" />
+
+            <!-- Encoder -->
+            <rect x="288" y="44" width="126" height="104" rx="14" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5" />
+            <text x="351" y="74" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="#0f172a">Encoder</text>
+            <text x="351" y="95" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#475569">l_dim=128, h=384</text>
+            <text x="351" y="113" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#475569">2 sep • 4 fusion</text>
+            <text x="351" y="131" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" fill="#64748b">ISTA (2 iter / 2 lyr)</text>
+
+            <line x1="414" y1="96" x2="442" y2="96" stroke="#64748b" stroke-width="1.8" marker-end="url(#arrow)" />
+
+            <!-- Latent Bottleneck -->
+            <rect x="446" y="34" width="144" height="124" rx="16" fill="url(#latentGrad)" />
+            <text x="518" y="64" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#ffffff">Mean Latent z</text>
+            <text x="518" y="86" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="600" fill="#e0e7ff">(4, 5, 64, 64)</text>
+            <text x="518" y="108" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" fill="#c7d2fe">4&times;8&times;8 Compression</text>
+            <rect x="462" y="120" width="112" height="24" rx="8" fill="#ffffff" fill-opacity="0.16" />
+            <text x="518" y="136" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" fill="#ffffff">DiT 1/&sigma; = 0.7775</text>
+
+            <line x1="590" y1="96" x2="618" y2="96" stroke="#64748b" stroke-width="1.8" marker-end="url(#arrow)" />
+
+            <!-- Decoder -->
+            <rect x="622" y="44" width="116" height="104" rx="14" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5" />
+            <text x="680" y="76" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="#0f172a">Decoder</text>
+            <text x="680" y="98" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#475569">&phi;_recon(z_mean)</text>
+            <text x="680" y="118" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#475569">embed_dim = 512</text>
+
+            <line x1="738" y1="96" x2="766" y2="96" stroke="#64748b" stroke-width="1.8" marker-end="url(#arrow)" />
+
+            <!-- IDWT -->
+            <rect x="770" y="56" width="84" height="80" rx="12" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1.5" />
+            <text x="812" y="92" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="#065f46">IDWT</text>
+            <text x="812" y="112" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" fill="#059669">UnPatcher</text>
+
+            <line x1="854" y1="96" x2="882" y2="96" stroke="#64748b" stroke-width="1.8" marker-end="url(#arrow)" />
+
+            <!-- Output -->
+            <rect x="886" y="48" width="84" height="96" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" />
+            <text x="928" y="84" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="#0f172a">Recon x&#770;</text>
+            <text x="928" y="106" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#475569">Exact 17f</text>
+            <text x="928" y="124" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" fill="#059669">48.1 ms</text>
+
+            <!-- Equation footer -->
+            <text x="490" y="192" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#475569">
+              Full-Clip Deterministic Forward: x_dwt = DWT(x)  &rarr;  z_mean = E_mean(x_dwt)  &rarr;  x&#770; = IDWT(D(&phi;_recon(z_mean)))
+            </text>
+          </svg>
+        </div>
+
+        <!-- Training Recipe & Important Note -->
+        <div class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm">
+            <h3 class="text-sm font-semibold text-slate-900 uppercase tracking-wider">Stage 2 Post-Training Recipe</h3>
+            <ul class="mt-3 space-y-2 text-sm text-slate-600">
+              <li><strong class="text-slate-800">Initialization:</strong> <code class="font-mono text-xs bg-slate-100 px-1 py-0.5 rounded">LeanVAE-dim4.ckpt</code> (3D discriminator cold-started).</li>
+              <li><strong class="text-slate-800">Dataset:</strong> OpenVid-1M training split (<code class="font-mono text-xs">video_file.jsonl</code>), disjoint from 12,797-clip validation list.</li>
+              <li><strong class="text-slate-800">Objective:</strong> Pixel L1 + Low/High Wavelet + VGG-16 LPIPS + KL (&approx;0.0255) + 3D GAN loss.</li>
+              <li><strong class="text-slate-800">Compute:</strong> 8&times; NVIDIA A100-SXM4, <code class="font-mono text-xs">bf16-mixed</code>, Adam (&beta;&#8321;=0.5, &beta;&#8322;=0.9), 2 epochs (27,300 steps, ~48 GPU-hrs, <code class="font-mono text-xs">lr_min=1e-5</code>).</li>
+            </ul>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-amber-50/70 border border-amber-200/90 shadow-sm">
+            <h3 class="text-sm font-semibold text-amber-900 uppercase tracking-wider flex items-center gap-2">
+              <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+              </svg>
+              <span>Implementation Detail: Exact 17-Frame Alignment</span>
+            </h3>
+            <p class="mt-3 text-sm text-amber-950/85 leading-relaxed">
+              Calling LeanVAE's streaming/chunked <code class="font-mono text-xs bg-white/80 px-1 py-0.5 rounded">encode()</code> / <code class="font-mono text-xs bg-white/80 px-1 py-0.5 rounded">decode()</code> path directly on 17-frame clips without explicit first-chunk state handling drops one temporal latent step (4 frames, outputting 13 frames instead of 17). Using the <strong>full-clip deterministic pathway</strong> guarantees exact 17-frame alignment matching training reconstruction.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         3 & 4. INTERACTIVE BENCHMARKS & TABLES
+         ========================================================= -->
+    <section id="benchmarks" class="py-16 sm:py-20 bg-white">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-3xl mx-auto">
+          <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-slate-900">Quantitative Benchmarks &amp; Diagnostics</h2>
+          <p class="mt-3 text-sm sm:text-base text-slate-600">
+            Deterministic offline evaluation (seed 1234, bf16, single A100 GPU) using local VGG-16 LPIPS and Kinetics-400 I3D rFVD weights.
+          </p>
+        </div>
+
+        <!-- Interactive Charts Row -->
+        <div class="mt-10 grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Chart 1: Convergence Trajectory -->
+          <div class="p-5 sm:p-6 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div>
+                <h3 class="text-base font-semibold text-slate-900">Convergence Trajectory (512 Clips)</h3>
+                <p class="text-xs text-slate-500">97% of spatial &amp; flicker gains saturate by Epoch 1 (13.1k)</p>
+              </div>
+              <div class="inline-flex rounded-lg bg-slate-200/70 p-0.5 text-xs font-medium">
+                <button id="trajBtnSpatial" type="button" onclick="setTrajectoryMode('spatial')" class="px-2.5 py-1 rounded-md bg-white text-indigo-700 shadow-sm transition-all">PSNR &amp; LPIPS</button>
+                <button id="trajBtnTemporal" type="button" onclick="setTrajectoryMode('temporal')" class="px-2.5 py-1 rounded-md text-slate-600 hover:text-slate-900 transition-all">rFVD &amp; tL1</button>
+              </div>
+            </div>
+            <div class="relative h-64 sm:h-72 w-full bg-white rounded-xl border border-slate-200/80 p-3">
+              <canvas id="trajectoryChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Chart 2: Cross-Resolution & Cross-Length Generalization -->
+          <div class="p-5 sm:p-6 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div>
+                <h3 class="text-base font-semibold text-slate-900">Matched Native Generalization (32 Clips)</h3>
+                <p class="text-xs text-slate-500">Scale-invariant spatial transfer &amp; 2&times;/3&times; temporal horizon</p>
+              </div>
+              <div class="inline-flex rounded-lg bg-slate-200/70 p-0.5 text-xs font-medium">
+                <button id="genBtnPsnr" type="button" onclick="setGenMetric('psnr')" class="px-2.5 py-1 rounded-md bg-white text-indigo-700 shadow-sm transition-all">PSNR</button>
+                <button id="genBtnLpips" type="button" onclick="setGenMetric('lpips')" class="px-2.5 py-1 rounded-md text-slate-600 hover:text-slate-900 transition-all">LPIPS</button>
+                <button id="genBtnTl1" type="button" onclick="setGenMetric('tl1')" class="px-2.5 py-1 rounded-md text-slate-600 hover:text-slate-900 transition-all">tL1</button>
+              </div>
+            </div>
+            <div class="relative h-64 sm:h-72 w-full bg-white rounded-xl border border-slate-200/80 p-3">
+              <canvas id="generalizationChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Table 1: Main Benchmark -->
+        <div class="mt-10">
+          <h3 class="text-base sm:text-lg font-semibold text-slate-900 mb-3">Table 1: Main Benchmark &amp; Convergence Trajectory (512 OpenVid-1M Clips, 512&times;512&times;17, bf16)</h3>
+          <div class="overflow-x-auto rounded-2xl border border-slate-200 shadow-sm">
+            <table class="min-w-full divide-y divide-slate-200 text-xs sm:text-sm text-left">
+              <thead class="bg-slate-50 text-slate-600 font-semibold">
+                <tr>
+                  <th class="px-4 py-3">Checkpoint</th>
+                  <th class="px-4 py-3">PSNR (&uarr;)</th>
+                  <th class="px-4 py-3">SSIM (&uarr;)</th>
+                  <th class="px-4 py-3">LPIPS (&darr;)</th>
+                  <th class="px-4 py-3">L1 (&darr;)</th>
+                  <th class="px-4 py-3">tL1 (&darr;)</th>
+                  <th class="px-4 py-3">rFVD (&darr;)</th>
+                  <th class="px-4 py-3">Latency / VRAM</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 font-mono bg-white">
+                <tr class="hover:bg-slate-50/70">
+                  <td class="px-4 py-3 font-sans font-medium text-slate-800">Base (dim4)</td>
+                  <td class="px-4 py-3">25.35 &plusmn; 4.12</td>
+                  <td class="px-4 py-3">0.7503 &plusmn; 0.1070</td>
+                  <td class="px-4 py-3">0.1753 &plusmn; 0.0476</td>
+                  <td class="px-4 py-3">0.0392</td>
+                  <td class="px-4 py-3">0.0221</td>
+                  <td class="px-4 py-3 font-bold text-slate-900">46.02</td>
+                  <td class="px-4 py-3">49.7 ms / 1.13 GB</td>
+                </tr>
+                <tr class="hover:bg-slate-50/70">
+                  <td class="px-4 py-3 font-sans font-medium text-slate-800">Epoch 1 (13.1k)</td>
+                  <td class="px-4 py-3">26.12 &plusmn; 4.07</td>
+                  <td class="px-4 py-3">0.7678 &plusmn; 0.1041</td>
+                  <td class="px-4 py-3">0.1559 &plusmn; 0.0461</td>
+                  <td class="px-4 py-3">0.0358</td>
+                  <td class="px-4 py-3 font-bold text-slate-900">0.0186</td>
+                  <td class="px-4 py-3">70.82</td>
+                  <td class="px-4 py-3">48.1 ms / 1.13 GB</td>
+                </tr>
+                <tr class="hover:bg-slate-50/70">
+                  <td class="px-4 py-3 font-sans font-medium text-slate-800">Epoch 1.10 (15.0k)</td>
+                  <td class="px-4 py-3">26.13 &plusmn; 4.05</td>
+                  <td class="px-4 py-3">0.7686 &plusmn; 0.1036</td>
+                  <td class="px-4 py-3">0.1558 &plusmn; 0.0459</td>
+                  <td class="px-4 py-3">0.0357</td>
+                  <td class="px-4 py-3 font-bold text-slate-900">0.0186</td>
+                  <td class="px-4 py-3">70.39</td>
+                  <td class="px-4 py-3">48.1 ms / 1.13 GB</td>
+                </tr>
+                <tr class="bg-indigo-50/40">
+                  <td class="px-4 py-3 font-sans font-semibold text-indigo-950">Epoch 2 (27.3k)</td>
+                  <td class="px-4 py-3 font-bold text-indigo-900">26.14 &plusmn; 4.04</td>
+                  <td class="px-4 py-3 font-bold text-indigo-900">0.7690 &plusmn; 0.1035</td>
+                  <td class="px-4 py-3 font-bold text-indigo-900">0.1549 &plusmn; 0.0455</td>
+                  <td class="px-4 py-3 font-bold text-indigo-900">0.0356</td>
+                  <td class="px-4 py-3 font-bold text-indigo-900">0.0186</td>
+                  <td class="px-4 py-3 text-amber-800">72.47</td>
+                  <td class="px-4 py-3">48.1 ms / 1.13 GB</td>
+                </tr>
+                <tr class="bg-slate-50/90 font-semibold">
+                  <td class="px-4 py-3 font-sans text-slate-900">&Delta; (Ep. 2 vs. Base)</td>
+                  <td class="px-4 py-3 text-emerald-700">+0.79 dB</td>
+                  <td class="px-4 py-3 text-emerald-700">+0.0187</td>
+                  <td class="px-4 py-3 text-emerald-700">-11.6%</td>
+                  <td class="px-4 py-3 text-emerald-700">-9.2%</td>
+                  <td class="px-4 py-3 text-emerald-700">-15.8%</td>
+                  <td class="px-4 py-3 text-amber-700">+26.45</td>
+                  <td class="px-4 py-3 text-slate-600">&approx;0 ms / 0.00 GB</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Table 2: Latent Space Drift -->
+        <div class="mt-10">
+          <h3 class="text-base sm:text-lg font-semibold text-slate-900 mb-3">Table 2: Latent Space Statistics &amp; Paired Drift Relative to Base (512 Clips)</h3>
+          <div class="overflow-x-auto rounded-2xl border border-slate-200 shadow-sm">
+            <table class="min-w-full divide-y divide-slate-200 text-xs sm:text-sm text-left">
+              <thead class="bg-slate-50 text-slate-600 font-semibold">
+                <tr>
+                  <th class="px-4 py-3">Checkpoint</th>
+                  <th class="px-4 py-3">Global &mu;</th>
+                  <th class="px-4 py-3">Global &sigma;</th>
+                  <th class="px-4 py-3">DiT Scale (1/&sigma;)</th>
+                  <th class="px-4 py-3">CosSim (&uarr;)</th>
+                  <th class="px-4 py-3">Rel. L2 (&darr;)</th>
+                  <th class="px-4 py-3">Abs. Diff (&darr;)</th>
+                  <th class="px-4 py-3">Sym. KL (&darr;)</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 font-mono bg-white">
+                <tr class="hover:bg-slate-50/70">
+                  <td class="px-4 py-3 font-sans font-medium text-slate-800">Base (ref)</td>
+                  <td class="px-4 py-3">0.1405</td>
+                  <td class="px-4 py-3">1.3616</td>
+                  <td class="px-4 py-3">0.7344</td>
+                  <td class="px-4 py-3">1.0000</td>
+                  <td class="px-4 py-3">0.0000</td>
+                  <td class="px-4 py-3">0.0000</td>
+                  <td class="px-4 py-3">0.00000</td>
+                </tr>
+                <tr class="hover:bg-slate-50/70">
+                  <td class="px-4 py-3 font-sans font-medium text-slate-800">Epoch 1 (13.1k)</td>
+                  <td class="px-4 py-3">0.0838</td>
+                  <td class="px-4 py-3">1.3080</td>
+                  <td class="px-4 py-3">0.7645</td>
+                  <td class="px-4 py-3">0.9368</td>
+                  <td class="px-4 py-3">0.3234</td>
+                  <td class="px-4 py-3">0.2241</td>
+                  <td class="px-4 py-3">0.00435</td>
+                </tr>
+                <tr class="hover:bg-slate-50/70">
+                  <td class="px-4 py-3 font-sans font-medium text-slate-800">Epoch 1.10 (15.0k)</td>
+                  <td class="px-4 py-3">0.0838</td>
+                  <td class="px-4 py-3">1.3036</td>
+                  <td class="px-4 py-3">0.7671</td>
+                  <td class="px-4 py-3">0.9359</td>
+                  <td class="px-4 py-3">0.3239</td>
+                  <td class="px-4 py-3">0.2291</td>
+                  <td class="px-4 py-3">0.00491</td>
+                </tr>
+                <tr class="bg-indigo-50/40">
+                  <td class="px-4 py-3 font-sans font-semibold text-indigo-950">Epoch 2 (27.3k)</td>
+                  <td class="px-4 py-3">0.0780</td>
+                  <td class="px-4 py-3">1.2862</td>
+                  <td class="px-4 py-3 font-bold text-indigo-700">0.7775</td>
+                  <td class="px-4 py-3">0.9310</td>
+                  <td class="px-4 py-3">0.3318</td>
+                  <td class="px-4 py-3">0.2482</td>
+                  <td class="px-4 py-3">0.00714</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="mt-2.5 text-xs text-slate-500">
+            Epoch 2 per-channel means: <code class="font-mono text-slate-700">[0.4344, -0.0128, -0.0674, -0.0423]</code> &bull; Per-channel stds: <code class="font-mono text-slate-700">[1.2511, 1.3165, 1.2395, 1.2696]</code>.
+          </p>
+        </div>
+
+        <!-- Table 3: Cross-Resolution & Cross-Length Generalization -->
+        <div class="mt-10">
+          <h3 class="text-base sm:text-lg font-semibold text-slate-900 mb-3">Table 3: Matched Native Cross-Resolution &amp; Cross-Length Generalization (32 OpenVid-1M Clips)</h3>
+          <div class="overflow-x-auto rounded-2xl border border-slate-200 shadow-sm">
+            <table class="min-w-full divide-y divide-slate-200 text-xs sm:text-sm text-left">
+              <thead class="bg-slate-50 text-slate-600 font-semibold">
+                <tr>
+                  <th class="px-4 py-3">Config (Res &times; T)</th>
+                  <th class="px-4 py-3">Model</th>
+                  <th class="px-4 py-3">PSNR (&uarr;)</th>
+                  <th class="px-4 py-3">SSIM (&uarr;)</th>
+                  <th class="px-4 py-3">LPIPS (&darr;)</th>
+                  <th class="px-4 py-3">tL1 (&darr;)</th>
+                  <th class="px-4 py-3">Latency</th>
+                  <th class="px-4 py-3">FPS</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 font-mono bg-white">
+                <tr>
+                  <td class="px-4 py-2.5 font-sans font-medium text-slate-800" rowspan="2">256 &times; 17</td>
+                  <td class="px-4 py-2.5 font-sans text-slate-600">Base</td>
+                  <td class="px-4 py-2.5">25.82</td>
+                  <td class="px-4 py-2.5">0.7760</td>
+                  <td class="px-4 py-2.5">0.1476</td>
+                  <td class="px-4 py-2.5">0.0183</td>
+                  <td class="px-4 py-2.5">16.8 ms</td>
+                  <td class="px-4 py-2.5">1,012</td>
+                </tr>
+                <tr class="bg-indigo-50/30">
+                  <td class="px-4 py-2.5 font-sans font-semibold text-indigo-900">Stage 2</td>
+                  <td class="px-4 py-2.5 font-bold text-emerald-700">26.47 (+0.65)</td>
+                  <td class="px-4 py-2.5 font-bold">0.7948</td>
+                  <td class="px-4 py-2.5 font-bold text-emerald-700">0.1301 (-11.9%)</td>
+                  <td class="px-4 py-2.5 font-bold text-emerald-700">0.0151 (-17.5%)</td>
+                  <td class="px-4 py-2.5">16.3 ms</td>
+                  <td class="px-4 py-2.5">1,043</td>
+                </tr>
+
+                <tr>
+                  <td class="px-4 py-2.5 font-sans font-medium text-slate-800" rowspan="2">384 &times; 17</td>
+                  <td class="px-4 py-2.5 font-sans text-slate-600">Base</td>
+                  <td class="px-4 py-2.5">27.08</td>
+                  <td class="px-4 py-2.5">0.7972</td>
+                  <td class="px-4 py-2.5">0.1441</td>
+                  <td class="px-4 py-2.5">0.0174</td>
+                  <td class="px-4 py-2.5">29.5 ms</td>
+                  <td class="px-4 py-2.5">576</td>
+                </tr>
+                <tr class="bg-indigo-50/30">
+                  <td class="px-4 py-2.5 font-sans font-semibold text-indigo-900">Stage 2</td>
+                  <td class="px-4 py-2.5 font-bold text-emerald-700">27.73 (+0.65)</td>
+                  <td class="px-4 py-2.5 font-bold">0.8137</td>
+                  <td class="px-4 py-2.5 font-bold text-emerald-700">0.1275 (-11.5%)</td>
+                  <td class="px-4 py-2.5 font-bold text-emerald-700">0.0145 (-16.7%)</td>
+                  <td class="px-4 py-2.5">29.1 ms</td>
+                  <td class="px-4 py-2.5">584</td>
+                </tr>
+
+                <tr>
+                  <td class="px-4 py-2.5 font-sans font-medium text-slate-800" rowspan="2">512 &times; 17 <span class="text-xs text-indigo-600">(train)</span></td>
+                  <td class="px-4 py-2.5 font-sans text-slate-600">Base</td>
+                  <td class="px-4 py-2.5">27.61</td>
+                  <td class="px-4 py-2.5">0.7981</td>
+                  <td class="px-4 py-2.5">0.1461</td>
+                  <td class="px-4 py-2.5">0.0176</td>
+                  <td class="px-4 py-2.5">48.6 ms</td>
+                  <td class="px-4 py-2.5">350</td>
+                </tr>
+                <tr class="bg-indigo-50/40">
+                  <td class="px-4 py-2.5 font-sans font-semibold text-indigo-900">Stage 2</td>
+                  <td class="px-4 py-2.5 font-bold text-emerald-700">28.31 (+0.70)</td>
+                  <td class="px-4 py-2.5 font-bold">0.8142</td>
+                  <td class="px-4 py-2.5 font-bold text-emerald-700">0.1290 (-11.7%)</td>
+                  <td class="px-4 py-2.5 font-bold text-emerald-700">0.0148 (-15.9%)</td>
+                  <td class="px-4 py-2.5">48.4 ms</td>
+                  <td class="px-4 py-2.5">351</td>
+                </tr>
+
+                <tr>
+                  <td class="px-4 py-2.5 font-sans font-medium text-slate-800" rowspan="2">512 &times; 33 <span class="text-xs text-slate-500">(2&times; T)</span></td>
+                  <td class="px-4 py-2.5 font-sans text-slate-600">Base</td>
+                  <td class="px-4 py-2.5">26.66</td>
+                  <td class="px-4 py-2.5">0.7535</td>
+                  <td class="px-4 py-2.5">0.1759</td>
+                  <td class="px-4 py-2.5">0.0181</td>
+                  <td class="px-4 py-2.5">95.2 ms</td>
+                  <td class="px-4 py-2.5">347</td>
+                </tr>
+                <tr class="bg-indigo-50/30">
+                  <td class="px-4 py-2.5 font-sans font-semibold text-indigo-900">Stage 2</td>
+                  <td class="px-4 py-2.5 font-bold text-emerald-700">26.85 (+0.19)</td>
+                  <td class="px-4 py-2.5 font-bold">0.7627</td>
+                  <td class="px-4 py-2.5 font-bold text-emerald-700">0.1618 (-8.0%)</td>
+                  <td class="px-4 py-2.5 font-bold text-emerald-700">0.0154 (-14.9%)</td>
+                  <td class="px-4 py-2.5">94.9 ms</td>
+                  <td class="px-4 py-2.5">348</td>
+                </tr>
+
+                <tr>
+                  <td class="px-4 py-2.5 font-sans font-medium text-slate-800" rowspan="2">512 &times; 49 <span class="text-xs text-slate-500">(3&times; T)</span></td>
+                  <td class="px-4 py-2.5 font-sans text-slate-600">Base</td>
+                  <td class="px-4 py-2.5 font-bold text-slate-900">25.38</td>
+                  <td class="px-4 py-2.5">0.7156</td>
+                  <td class="px-4 py-2.5">0.2155</td>
+                  <td class="px-4 py-2.5">0.0180</td>
+                  <td class="px-4 py-2.5">136.0 ms</td>
+                  <td class="px-4 py-2.5">360</td>
+                </tr>
+                <tr class="bg-indigo-50/30">
+                  <td class="px-4 py-2.5 font-sans font-semibold text-indigo-900">Stage 2</td>
+                  <td class="px-4 py-2.5 text-amber-700 font-semibold">25.28 (-0.10)</td>
+                  <td class="px-4 py-2.5 font-bold">0.7217</td>
+                  <td class="px-4 py-2.5 font-bold text-emerald-700">0.2067 (-4.1%)</td>
+                  <td class="px-4 py-2.5 font-bold text-emerald-700">0.0154 (-14.4%)</td>
+                  <td class="px-4 py-2.5">135.8 ms</td>
+                  <td class="px-4 py-2.5">361</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         5. QUALITATIVE VISUAL ANALYSIS (FIGURE 1 SHOWCASE)
+         ========================================================= -->
+    <section id="qualitative" class="py-16 sm:py-20 bg-slate-50 border-y border-slate-200/80">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-3xl mx-auto">
+          <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-slate-900">Qualitative Visual Analysis (Figure 1)</h2>
+          <p class="mt-3 text-sm sm:text-base text-slate-600">
+            Paired 5&times; amplified absolute residual error maps (<strong>darker indicates lower error</strong>) and horizontal midline temporal <em>x&ndash;t</em> slices comparing Input, Base, and Stage 2 (Epoch 2, 27.3k) at 512&times;512&times;17 across OpenVid-1M validation clips. Click any panel to inspect at full resolution.
+          </p>
+        </div>
+
+        <!-- Controls Bar: Figure View Switcher + Local PNG Preview / Drag-and-Drop -->
+        <div class="mt-8 flex flex-col md:flex-row items-center justify-between gap-3 bg-white p-3 sm:px-4 rounded-2xl border border-slate-200 shadow-sm">
+          <!-- View Mode Toggle -->
+          <div class="inline-flex flex-wrap justify-center rounded-xl bg-slate-100 p-1 gap-1">
+            <button id="qualModePaper" type="button" onclick="setQualViewMode('paper')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-white text-indigo-700 shadow-sm transition-all">
+              Paper Figure 1 (a&ndash;c)
+            </button>
+            <button id="qualModeAll" type="button" onclick="setQualViewMode('all')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition-all">
+              All 4 Clips (a&ndash;d)
+            </button>
+            <button id="qualModeTabs" type="button" onclick="setQualViewMode('tabs')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition-all">
+              Single Clip Tabs
+            </button>
+          </div>
+
+          <!-- Local PNG Loader (Supports drag-and-drop onto Figure 1) -->
+          <div class="flex flex-wrap items-center justify-center gap-3">
+            <span id="localPreviewStatus" class="text-xs text-slate-500">
+              Reads <code class="font-mono bg-slate-100 px-1 py-0.5 rounded">assets/</code>, <code class="font-mono bg-slate-100 px-1 py-0.5 rounded">figures/</code>, or root
+            </span>
+            <input id="localPngInput" type="file" multiple accept="image/png" class="hidden" onchange="handleLocalPngUpload(event)" />
+            <button type="button" onclick="document.getElementById('localPngInput').click()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-medium transition-colors">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+              <span>Load Local PNGs</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Single-Clip Tabs Navigation (Visible only in 'tabs' mode) -->
+        <div id="qualTabsNav" class="hidden mt-5 flex flex-wrap justify-center gap-2">
+          <button id="clipTab005" type="button" onclick="selectClip('005')" class="px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-indigo-600 text-white shadow-sm transition-all">
+            (a) Clip 005 &mdash; Foliage &amp; Rooflines
+          </button>
+          <button id="clipTab004" type="button" onclick="selectClip('004')" class="px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-white text-slate-700 border border-slate-300 hover:border-indigo-400 transition-all">
+            (b) Clip 004 &mdash; Plumage &amp; Bokeh
+          </button>
+          <button id="clipTab002" type="button" onclick="selectClip('002')" class="px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-white text-slate-700 border border-slate-300 hover:border-indigo-400 transition-all">
+            (c) Clip 002 &mdash; Synthetic Motion
+          </button>
+          <button id="clipTab001" type="button" onclick="selectClip('001')" class="px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-white text-slate-700 border border-slate-300 hover:border-indigo-400 transition-all">
+            (d) Clip 001 &mdash; Waterfall &amp; Rainbow
+          </button>
+        </div>
+
+        <!-- Academic Publication Figure 1 Plate (Drag & Drop Enabled) -->
+        <figure id="figureOnePlate" class="mt-6 rounded-2xl bg-white border border-slate-200 shadow-sm p-5 sm:p-8 transition-all" ondragover="handleFigureDragOver(event)" ondragleave="handleFigureDragLeave(event)" ondrop="handleFigureDrop(event)">
+          <!-- Subfigures Container -->
+          <div id="qualClipsContainer" class="divide-y divide-slate-200/80"></div>
+
+          <!-- Official Paper Figure 1 Caption -->
+          <figcaption class="mt-6 pt-5 border-t border-slate-200 text-xs sm:text-sm text-slate-600 leading-relaxed">
+            <strong class="text-slate-900 font-semibold">Figure 1:</strong> Qualitative comparison of Base vs. Stage 2 (Epoch 2, 27.3k) reconstructions at 512&times;512&times;17 on OpenVid-1M validation clips. Left panels show mid-frame <em>Input</em>, <em>Base</em>, <em>Stage 2</em>, and 5&times;-amplified absolute residual error maps (darker indicates lower error). Right panels show horizontal midline temporal <em>x&ndash;t</em> slices stacked vertically (Top: Input, Mid: Base, Bot: Stage 2), illustrating reduced temporal flicker (&minus;15.8% tL1) and smoother motion trajectories under Stage 2.
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         6. QUICKSTART CODE & HUGGING FACE WEIGHTS
+         ========================================================= -->
+    <section id="code" class="py-16 sm:py-20 bg-white">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-slate-900">Quickstart &amp; Latent Extraction</h2>
+            <p class="mt-2 text-sm sm:text-base text-slate-600">
+              Download the Stage 2 checkpoint from Hugging Face and run exact 17-frame full-clip reconstruction or cache scaled DiT latents.
+            </p>
+          </div>
+          <a href="https://huggingface.co/zulense/Compute-Efficient_High-Resolution_Post-Training_of_a_4-Channel_Video_VAE" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs sm:text-sm font-medium shrink-0 transition-colors">
+            <span>Open Hugging Face Repo &rarr;</span>
+          </a>
+        </div>
+
+        <div class="mt-6 rounded-2xl overflow-hidden border border-slate-800 bg-slate-950 shadow-lg">
+          <!-- Code Tabs Header -->
+          <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-slate-900 border-b border-slate-800">
+            <div class="flex items-center gap-1.5">
+              <button id="codeTabInfer" type="button" onclick="selectCodeTab('infer')" class="px-3 py-1.5 rounded-lg text-xs font-mono font-medium bg-indigo-600 text-white transition-colors">
+                full_clip_inference.py
+              </button>
+              <button id="codeTabDit" type="button" onclick="selectCodeTab('dit')" class="px-3 py-1.5 rounded-lg text-xs font-mono font-medium text-slate-400 hover:text-slate-200 transition-colors">
+                dit_latent_scaling.py
+              </button>
+            </div>
+            <button id="copyCodeBtn" type="button" onclick="copyActiveCode(this)" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium transition-colors">
+              <span>Copy Code</span>
+            </button>
+          </div>
+
+          <!-- Code Body -->
+          <pre id="codeBlockInfer" class="p-4 sm:p-5 overflow-x-auto text-xs sm:text-sm font-mono text-slate-100 leading-relaxed"><code>from types import SimpleNamespace
+import torch
+from huggingface_hub import hf_hub_download
+from autoencoder import LeanVAE
+
+# 1. Download Stage 2 weights from Hugging Face
+ckpt_path = hf_hub_download(
+    repo_id="zulense/Compute-Efficient_High-Resolution_Post-Training_of_a_4-Channel_Video_VAE",
+    filename="stage2_epoch2_27300.ckpt",
+)
+
+# 2. Initialize 39.8M-parameter 4-channel LeanVAE
+args = SimpleNamespace(
+    embedding_dim=512, latent_dim=4, l_dim=128, h_dim=384,
+    ista_iter_num=2, ista_layer_num=2, sep_num_layer=2, fusion_num_layer=4,
+    use_tile_inference=False, chunksize_enc=5, chunksize_dec=5,
+)
+
+device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+model = LeanVAE(args).to(device=device, dtype=torch.bfloat16).eval()
+ckpt = torch.load(ckpt_path, map_location="cpu")
+model.load_state_dict(ckpt.get("state_dict", ckpt), strict=False)
+
+# 3. Deterministic full-clip forward pass (exact 17-frame alignment)
+x = torch.randn(1, 3, 17, 512, 512, device=device, dtype=torch.bfloat16).clamp(-0.5, 0.5)
+with torch.no_grad():
+    x_dwt = model.dwt(x)
+    p = model.encoder(x=x_dwt)
+    z_mean = model.latent_bottleneck.sample(p)  # (B, 5, 64, 64, 4)
+
+    p_rec = model.latent_bottleneck.recon(z_mean)
+    x_recon = model.idwt(x=model.decoder(p_rec))  # (B, 3, 17, 512, 512)</code></pre>
+
+          <pre id="codeBlockDit" class="hidden p-4 sm:p-5 overflow-x-auto text-xs sm:text-sm font-mono text-slate-100 leading-relaxed"><code>import torch
+from einops import rearrange
+
+# Stage 2 Epoch 2 global sigma = 1.2862 -> unit-variance scaling factor = 1 / sigma
+DIT_SCALING_FACTOR = 0.7775
+
+# Encode &amp; cache scaled channel-first latents for downstream Video DiT training
+# z_mean shape from LeanVAE bottleneck: (B, T', H', W', 4) -> (B, 4, 5, 64, 64)
+z_dit = rearrange(z_mean, "b t h w d -&gt; b d t h w") * DIT_SCALING_FACTOR
+
+# Decode DiT-generated latents back to pixel space
+with torch.no_grad():
+    z_unscaled = rearrange(z_dit / DIT_SCALING_FACTOR, "b d t h w -&gt; b t h w d")
+    p_rec = model.latent_bottleneck.recon(z_unscaled)
+    video_out = model.idwt(x=model.decoder(p_rec))</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         7. LIMITATIONS, ROADMAP & BIBTEX
+         ========================================================= -->
+    <section id="bibtex" class="py-16 sm:py-20 bg-slate-50 border-t border-slate-200/80">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+          <!-- Limitations & Future Work -->
+          <div class="lg:col-span-5">
+            <h2 class="font-serif text-2xl font-semibold text-slate-900">Limitations &amp; Roadmap</h2>
+            <ul class="mt-4 space-y-3 text-sm text-slate-600 leading-relaxed">
+              <li class="p-3.5 rounded-xl bg-white border border-slate-200">
+                <strong class="text-slate-900">1. 3D Adversarial Balance:</strong> Warm-started discriminators or adaptive GAN weights are needed to retain +0.8 dB PSNR while reducing rFVD below Base.
+              </li>
+              <li class="p-3.5 rounded-xl bg-white border border-slate-200">
+                <strong class="text-slate-900">2. Multi-Length Training:</strong> Mixing 17-, 33-, and 49-frame windows during Stage 2 should extend the temporal extrapolation horizon.
+              </li>
+              <li class="p-3.5 rounded-xl bg-white border border-slate-200">
+                <strong class="text-slate-900">3. Encoder-Frozen Fine-Tuning:</strong> Decoder-only adaptation can eliminate the 33.2% relative L2 latent drift when zero-shot DiT compatibility is required.
+              </li>
+            </ul>
+          </div>
+
+          <!-- BibTeX Citation -->
+          <div class="lg:col-span-7 flex flex-col">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="font-serif text-2xl font-semibold text-slate-900">Citation (BibTeX)</h2>
+              <button type="button" onclick="copyBibtex(this)" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-xs font-medium shadow-sm transition-colors">
+                <span>Copy BibTeX</span>
+              </button>
+            </div>
+            <pre id="bibtexCode" class="mt-4 flex-1 p-5 rounded-2xl bg-slate-900 text-slate-100 font-mono text-xs sm:text-sm overflow-x-auto leading-relaxed border border-slate-800"><code>@techreport{kumar2026leanvae_posttrain,
+  title       = {Compute-Efficient High-Resolution Post-Training of a 4-Channel Video VAE: Fidelity, Temporal Trade-Offs, and Generalization Analysis},
+  author      = {Kumar, Manish},
+  institution = {Zulense},
+  year        = {2026},
+  month       = {December},
+  url         = {https://huggingface.co/zulense/Compute-Efficient_High-Resolution_Post-Training_of_a_4-Channel_Video_VAE}
+}</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="py-10 border-t border-slate-200 bg-white">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm text-slate-500">
+      <p>
+        &copy; 2026 <a href="https://zulense.com" target="_blank" rel="noopener noreferrer" class="text-slate-700 hover:text-indigo-700 font-medium">Manish Kumar &bull; Zulense</a>. Built for GitHub Pages.
+      </p>
+      <div class="flex items-center gap-4">
+        <a href="https://huggingface.co/zulense/Compute-Efficient_High-Resolution_Post-Training_of_a_4-Channel_Video_VAE" target="_blank" rel="noopener noreferrer" class="hover:text-indigo-700 transition-colors">Hugging Face</a>
+        <a href="mailto:manish@lab.zulense.com" class="hover:text-indigo-700 transition-colors">Contact</a>
+        <a href="#top" class="hover:text-indigo-700 transition-colors">Back to top &uarr;</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Full-Screen Image Zoom / Lightbox Modal -->
+  <div id="lightboxModal" class="fixed inset-0 z-50 hidden bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4 sm:p-8" onclick="closeLightbox(event)">
+    <div class="relative max-w-7xl w-full max-h-full flex flex-col items-center" onclick="event.stopPropagation()">
+      <button type="button" onclick="closeLightbox()" class="self-end mb-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium transition-colors">
+        <span>Close (Esc)</span>
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+      <div class="overflow-auto max-h-[82vh] w-full flex justify-center rounded-xl border border-slate-700 bg-slate-900 p-2">
+        <img id="lightboxImg" src="" alt="Zoomed qualitative view" class="max-w-none sm:max-w-full h-auto rounded-lg" />
+      </div>
+      <p id="lightboxCaption" class="mt-3 text-xs sm:text-sm text-slate-300 text-center font-medium"></p>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       INTERACTIVE CHARTS, QUALITATIVE GALLERY & CLIPBOARD LOGIC
+       ========================================================= -->
+  <script>
+    // ---------------------------------------------------------
+    // 1. Convergence Trajectory Chart (Table 1)
+    // ---------------------------------------------------------
+    let trajectoryChartInstance = null;
+    const trajectoryLabels = ['Base (0k)', 'Epoch 1 (13.1k)', 'Epoch 1.10 (15.0k)', 'Epoch 2 (27.3k)'];
+
+    const trajectoryModes = {
+      spatial: {
+        datasets: [
+          {
+            label: 'PSNR (dB ↑)',
+            data: [25.35, 26.12, 26.13, 26.14],
+            borderColor: '#4f46e5',
+            backgroundColor: 'rgba(79, 70, 229, 0.12)',
+            yAxisID: 'yLeft',
+            tension: 0.25,
+            borderWidth: 2.5,
+            pointRadius: 5,
+            pointBackgroundColor: '#4f46e5',
+          },
+          {
+            label: 'LPIPS (↓)',
+            data: [0.1753, 0.1559, 0.1558, 0.1549],
+            borderColor: '#059669',
+            backgroundColor: 'rgba(5, 150, 105, 0.12)',
+            yAxisID: 'yRight',
+            tension: 0.25,
+            borderWidth: 2.5,
+            borderDash: [5, 4],
+            pointRadius: 5,
+            pointBackgroundColor: '#059669',
+          }
+        ],
+        leftTitle: 'PSNR (dB ↑)',
+        rightTitle: 'LPIPS (↓)',
+        leftMin: 25.0,
+        leftMax: 26.4,
+        rightMin: 0.145,
+        rightMax: 0.185,
+      },
+      temporal: {
+        datasets: [
+          {
+            label: 'rFVD (↓)',
+            data: [46.02, 70.82, 70.39, 72.47],
+            borderColor: '#d97706',
+            backgroundColor: 'rgba(217, 119, 6, 0.12)',
+            yAxisID: 'yLeft',
+            tension: 0.25,
+            borderWidth: 2.5,
+            pointRadius: 5,
+            pointBackgroundColor: '#d97706',
+          },
+          {
+            label: 'tL1 Flicker (↓)',
+            data: [0.0221, 0.0186, 0.0186, 0.0186],
+            borderColor: '#0284c7',
+            backgroundColor: 'rgba(2, 132, 199, 0.12)',
+            yAxisID: 'yRight',
+            tension: 0.25,
+            borderWidth: 2.5,
+            borderDash: [5, 4],
+            pointRadius: 5,
+            pointBackgroundColor: '#0284c7',
+          }
+        ],
+        leftTitle: 'I3D rFVD (↓)',
+        rightTitle: 'tL1 Flicker (↓)',
+        leftMin: 40,
+        leftMax: 80,
+        rightMin: 0.017,
+        rightMax: 0.024,
+      }
+    };
+
+    function initTrajectoryChart(mode = 'spatial') {
+      const canvas = document.getElementById('trajectoryChart');
+      if (!canvas || typeof Chart === 'undefined') return;
+      try {
+        if (trajectoryChartInstance) {
+          trajectoryChartInstance.destroy();
+        }
+        const cfg = trajectoryModes[mode] || trajectoryModes.spatial;
+        trajectoryChartInstance = new Chart(canvas.getContext('2d'), {
+          type: 'line',
+          data: {
+            labels: trajectoryLabels,
+            datasets: cfg.datasets,
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+              legend: {
+                position: 'top',
+                labels: { boxWidth: 12, font: { family: 'Inter', size: 11 } }
+              }
+            },
+            scales: {
+              x: {
+                grid: { display: false },
+                ticks: { font: { family: 'Inter', size: 11 } }
+              },
+              yLeft: {
+                type: 'linear',
+                position: 'left',
+                min: cfg.leftMin,
+                max: cfg.leftMax,
+                title: { display: true, text: cfg.leftTitle, font: { family: 'Inter', size: 11, weight: '600' } },
+                ticks: { font: { family: 'JetBrains Mono', size: 10 } }
+              },
+              yRight: {
+                type: 'linear',
+                position: 'right',
+                min: cfg.rightMin,
+                max: cfg.rightMax,
+                grid: { drawOnChartArea: false },
+                title: { display: true, text: cfg.rightTitle, font: { family: 'Inter', size: 11, weight: '600' } },
+                ticks: { font: { family: 'JetBrains Mono', size: 10 } }
+              }
+            }
+          }
+        });
+      } catch (err) {
+        console.error('Failed to render trajectory chart:', err);
+      }
+    }
+
+    function setTrajectoryMode(mode) {
+      const btnSpatial = document.getElementById('trajBtnSpatial');
+      const btnTemporal = document.getElementById('trajBtnTemporal');
+      if (btnSpatial && btnTemporal) {
+        const activeCls = 'px-2.5 py-1 rounded-md bg-white text-indigo-700 shadow-sm transition-all';
+        const idleCls = 'px-2.5 py-1 rounded-md text-slate-600 hover:text-slate-900 transition-all';
+        btnSpatial.className = mode === 'spatial' ? activeCls : idleCls;
+        btnTemporal.className = mode === 'temporal' ? activeCls : idleCls;
+      }
+      initTrajectoryChart(mode);
+    }
+
+    // ---------------------------------------------------------
+    // 2. Generalization Grouped Bar Chart (Table 3)
+    // ---------------------------------------------------------
+    let generalizationChartInstance = null;
+    const genLabels = ['256×17', '384×17', '512×17 (train)', '512×33 (2×T)', '512×49 (3×T)'];
+
+    const genMetrics = {
+      psnr: {
+        title: 'PSNR (dB ↑)',
+        base: [25.82, 27.08, 27.61, 26.66, 25.38],
+        stage2: [26.47, 27.73, 28.31, 26.85, 25.28],
+        min: 24.0,
+        max: 29.0,
+      },
+      lpips: {
+        title: 'VGG-16 LPIPS (↓)',
+        base: [0.1476, 0.1441, 0.1461, 0.1759, 0.2155],
+        stage2: [0.1301, 0.1275, 0.1290, 0.1618, 0.2067],
+        min: 0.10,
+        max: 0.23,
+      },
+      tl1: {
+        title: 'Temporal Flicker tL1 (↓)',
+        base: [0.0183, 0.0174, 0.0176, 0.0181, 0.0180],
+        stage2: [0.0151, 0.0145, 0.0148, 0.0154, 0.0154],
+        min: 0.012,
+        max: 0.020,
+      }
+    };
+
+    function initGeneralizationChart(metric = 'psnr') {
+      const canvas = document.getElementById('generalizationChart');
+      if (!canvas || typeof Chart === 'undefined') return;
+      try {
+        if (generalizationChartInstance) {
+          generalizationChartInstance.destroy();
+        }
+        const cfg = genMetrics[metric] || genMetrics.psnr;
+        generalizationChartInstance = new Chart(canvas.getContext('2d'), {
+          type: 'bar',
+          data: {
+            labels: genLabels,
+            datasets: [
+              {
+                label: 'Base (dim4)',
+                data: cfg.base,
+                backgroundColor: '#cbd5e1',
+                borderColor: '#94a3b8',
+                borderWidth: 1,
+                borderRadius: 6,
+              },
+              {
+                label: 'Stage 2 (27.3k)',
+                data: cfg.stage2,
+                backgroundColor: '#4f46e5',
+                borderColor: '#3730a3',
+                borderWidth: 1,
+                borderRadius: 6,
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                position: 'top',
+                labels: { boxWidth: 12, font: { family: 'Inter', size: 11 } }
+              }
+            },
+            scales: {
+              x: {
+                grid: { display: false },
+                ticks: { font: { family: 'Inter', size: 10.5 } }
+              },
+              y: {
+                min: cfg.min,
+                max: cfg.max,
+                title: { display: true, text: cfg.title, font: { family: 'Inter', size: 11, weight: '600' } },
+                ticks: { font: { family: 'JetBrains Mono', size: 10 } }
+              }
+            }
+          }
+        });
+      } catch (err) {
+        console.error('Failed to render generalization chart:', err);
+      }
+    }
+
+    function setGenMetric(metric) {
+      const activeCls = 'px-2.5 py-1 rounded-md bg-white text-indigo-700 shadow-sm transition-all';
+      const idleCls = 'px-2.5 py-1 rounded-md text-slate-600 hover:text-slate-900 transition-all';
+      const map = { psnr: 'genBtnPsnr', lpips: 'genBtnLpips', tl1: 'genBtnTl1' };
+      Object.entries(map).forEach(([key, id]) => {
+        const btn = document.getElementById(id);
+        if (btn) btn.className = key === metric ? activeCls : idleCls;
+      });
+      initGeneralizationChart(metric);
+    }
+
+    // ---------------------------------------------------------
+    // 3. Qualitative Visual Analysis (Figure 1 + Bonus Clip 001)
+    // ---------------------------------------------------------
+    const qualClips = [
+      {
+        id: '005',
+        inPaperFig1: true,
+        badge: 'Figure 1(a)',
+        title: '(a) Clip 005 — Dense Foliage, Waterfall, and Architectural Rooflines',
+        stripFile: 'clip_005_residual5x_base_vs_stage2_27k.png',
+        xtFile: 'clip_005_xt_slice_base_vs_stage2_27k.png',
+        description: 'Suppresses high-frequency residual error around dense mountain foliage, cascading waterfall spray, and pavilion rooflines while producing noticeably smoother vertical temporal trajectories in the midline x–t slice.'
+      },
+      {
+        id: '004',
+        inPaperFig1: true,
+        badge: 'Figure 1(b)',
+        title: '(b) Clip 004 — Fine Plumage Detail and Shallow Depth-of-Field',
+        stripFile: 'clip_004_residual5x_base_vs_stage2_27k.png',
+        xtFile: 'clip_004_xt_slice_base_vs_stage2_27k.png',
+        description: 'Preserves fine organic plumage edges and branch contours against shallow bokeh backgrounds, yielding visibly darker 5× residual error maps and cleaner, flicker-free vertical x–t bands.'
+      },
+      {
+        id: '002',
+        inPaperFig1: true,
+        badge: 'Figure 1(c)',
+        title: '(c) Clip 002 — High-Contrast Synthetic Edges and Fast Camera Motion',
+        stripFile: 'clip_002_residual5x_base_vs_stage2_27k.png',
+        xtFile: 'clip_002_xt_slice_base_vs_stage2_27k.png',
+        description: 'Suppresses edge ringing and high-contrast residual artifacts along neon wireframe contours and moving silhouettes while smoothing fast-motion boundaries in the temporal x–t slice.'
+      },
+      {
+        id: '001',
+        inPaperFig1: false,
+        badge: 'Extended Sample',
+        title: '(d) Clip 001 — Cascading Waterfall, Basalt Cliff Texture, and Rainbow Dispersion',
+        stripFile: 'clip_001_residual5x_base_vs_stage2_27k.png',
+        xtFile: 'clip_001_xt_slice_base_vs_stage2_27k.png',
+        description: 'Handles turbulent whitewater spray, fractured cliff texture, and rainbow gradients with lower high-frequency residual energy and reduced inter-frame flicker.'
+      }
+    ];
+
+    let qualViewMode = 'paper'; // 'paper' (a-c) | 'all' (a-d) | 'tabs'
+    let activeClipId = '005';
+    const localObjectUrls = {};
+
+    // Normalize uploaded filenames so both *_27k.png and *_27k_2.png map cleanly
+    function normalizeAssetName(name) {
+      return name.replace(/_27k_\d+\.png$/i, '_27k.png');
+    }
+
+    // Build ordered candidate URLs for automatic GitHub Pages / local resolution
+    function getCandidatePaths(filename) {
+      const altFilename = filename.replace(/\.png$/i, '_2.png');
+      return [
+        'assets/' + filename,
+        'figures/' + filename,
+        'images/' + filename,
+        './' + filename,
+        'assets/' + altFilename,
+        'figures/' + altFilename,
+        './' + altFilename
+      ];
+    }
+
+    function handleSmartImgError(imgEl) {
+      const filename = imgEl.dataset.filename;
+      const candidates = getCandidatePaths(filename);
+      const nextIdx = parseInt(imgEl.dataset.attempt || '0', 10) + 1;
+      if (nextIdx < candidates.length) {
+        imgEl.dataset.attempt = String(nextIdx);
+        imgEl.src = candidates[nextIdx];
+      } else {
+        imgEl.classList.add('hidden');
+        const fallback = imgEl.nextElementSibling;
+        if (fallback) fallback.classList.remove('hidden');
+      }
+    }
+
+    function getImgSrc(filename) {
+      return localObjectUrls[filename] || getCandidatePaths(filename)[0];
+    }
+
+    function renderQualClips() {
+      const container = document.getElementById('qualClipsContainer');
+      if (!container) return;
+
+      let clipsToRender = qualClips;
+      if (qualViewMode === 'paper') {
+        clipsToRender = qualClips.filter(c => c.inPaperFig1);
+      } else if (qualViewMode === 'tabs') {
+        clipsToRender = qualClips.filter(c => c.id === activeClipId);
+      }
+
+      container.innerHTML = clipsToRender.map((clip, idx) => {
+        const stripSrc = getImgSrc(clip.stripFile);
+        const xtSrc = getImgSrc(clip.xtFile);
+        const stripAttempt = localObjectUrls[clip.stripFile] ? '99' : '0';
+        const xtAttempt = localObjectUrls[clip.xtFile] ? '99' : '0';
+        const badgeCls = clip.inPaperFig1
+          ? 'bg-indigo-50 text-indigo-700 border-indigo-200'
+          : 'bg-emerald-50 text-emerald-700 border-emerald-200';
+        const safeTitle = clip.title.replace(/'/g, "\\'");
+        const padCls = idx === 0 ? 'pb-7' : 'pt-7 pb-7';
+
+        return `
+          <div class="${clipsToRender.length === 1 ? '' : padCls}">
+            <!-- Subfigure Header -->
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+              <h3 class="font-serif text-base sm:text-lg font-semibold text-indigo-950">${clip.title}</h3>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-medium border ${badgeCls}">${clip.badge}</span>
+            </div>
+
+            <!-- Paper-Proportioned 2-Column Plate (~78% 5-Panel Strip | ~22% Midline x-t Slice) -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+              <!-- Left: 5-Panel Residual Strip -->
+              <div class="lg:col-span-9 flex flex-col">
+                <div class="grid grid-cols-5 text-center text-[10px] sm:text-xs font-mono font-medium bg-slate-100 text-slate-700 rounded-t-xl border border-b-0 border-slate-200 py-1.5">
+                  <div class="truncate px-1">Input</div>
+                  <div class="truncate px-1">Base</div>
+                  <div class="truncate px-1 text-indigo-700 font-semibold">Stage 2 (27.3k)</div>
+                  <div class="truncate px-1">5&times; Res (Base)</div>
+                  <div class="truncate px-1 text-emerald-700 font-semibold">5&times; Res (Stg 2)</div>
+                </div>
+                <div class="relative flex-1 rounded-b-xl overflow-hidden border border-slate-200 bg-slate-950 flex items-center justify-center group">
+                  <img
+                    src="${stripSrc}"
+                    data-filename="${clip.stripFile}"
+                    data-attempt="${stripAttempt}"
+                    alt="${clip.title} — Input | Base | Stage 2 (27.3k) | 5x Residual (Base) | 5x Residual (Stage 2)"
+                    class="w-full h-auto block cursor-zoom-in transition-transform duration-200 group-hover:scale-[1.005]"
+                    onerror="handleSmartImgError(this)"
+                    onclick="openLightbox(this.src, '${safeTitle} — Input | Base | Stage 2 (27.3k) | 5× Residual (Base) | 5× Residual (Stage 2)')"
+                  />
+                  <!-- Fallback when PNG is not yet placed in assets/ -->
+                  <div class="hidden w-full p-4 sm:p-5 bg-slate-50 text-center">
+                    <div class="grid grid-cols-5 gap-1.5 text-[10px] sm:text-xs font-mono text-slate-600 mb-3">
+                      <div class="py-7 rounded-lg bg-white border border-slate-200">Input</div>
+                      <div class="py-7 rounded-lg bg-white border border-slate-200">Base</div>
+                      <div class="py-7 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-800 font-semibold">Stage 2</div>
+                      <div class="py-7 rounded-lg bg-slate-900 text-slate-300">5&times; Res Base</div>
+                      <div class="py-7 rounded-lg bg-slate-950 text-emerald-300">5&times; Res Stg 2</div>
+                    </div>
+                    <p class="text-xs text-slate-500">
+                      Place <code class="font-mono bg-white px-1.5 py-0.5 rounded border border-slate-200 text-slate-700">assets/${clip.stripFile}</code> in your repo or drag &amp; drop PNGs here to preview.
+                    </p>
+                  </div>
+                </div>
+                <p class="mt-2 text-center font-serif text-xs sm:text-sm text-slate-500">
+                  Input | Base | Stage 2 (27.3k) | 5&times; Residual (Base) | 5&times; Residual (Stage 2)
+                </p>
+              </div>
+
+              <!-- Right: Horizontal Midline Temporal x-t Slice -->
+              <div class="lg:col-span-3 flex flex-col">
+                <div class="flex items-center justify-between text-[10px] sm:text-xs font-mono font-medium bg-slate-100 text-slate-700 rounded-t-xl border border-b-0 border-slate-200 px-3 py-1.5">
+                  <span>x&ndash;t Slice</span>
+                  <span class="text-slate-500">In / Base / Stg2</span>
+                </div>
+                <div class="relative flex-1 rounded-b-xl overflow-hidden border border-slate-200 bg-slate-950 flex items-center justify-center group">
+                  <img
+                    src="${xtSrc}"
+                    data-filename="${clip.xtFile}"
+                    data-attempt="${xtAttempt}"
+                    alt="${clip.title} — x-t Slice (Top: Input, Mid: Base, Bot: Stage 2)"
+                    class="w-full h-full object-cover block cursor-zoom-in transition-transform duration-200 group-hover:scale-[1.01]"
+                    onerror="handleSmartImgError(this)"
+                    onclick="openLightbox(this.src, '${safeTitle} — x–t Slice (Top: Input, Mid: Base, Bot: Stage 2)')"
+                  />
+                  <!-- Fallback when PNG is not yet placed in assets/ -->
+                  <div class="hidden w-full p-4 bg-slate-50 text-center">
+                    <div class="space-y-1.5 text-[10px] font-mono text-slate-600 mb-2.5">
+                      <div class="py-2 rounded bg-white border border-slate-200">Top: Input</div>
+                      <div class="py-2 rounded bg-white border border-slate-200">Mid: Base</div>
+                      <div class="py-2 rounded bg-indigo-50 border border-indigo-200 text-indigo-800 font-semibold">Bot: Stage 2</div>
+                    </div>
+                    <p class="text-[11px] text-slate-500 break-all">
+                      <code class="font-mono bg-white px-1 py-0.5 rounded border border-slate-200">assets/${clip.xtFile}</code>
+                    </p>
+                  </div>
+                </div>
+                <p class="mt-2 text-center font-serif text-xs sm:text-sm text-slate-500">
+                  x&ndash;t Slice (Top: Input, Mid: Base, Bot: Stage 2)
+                </p>
+              </div>
+            </div>
+
+            <p class="mt-3 text-xs sm:text-sm text-slate-600 leading-relaxed">${clip.description}</p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function setQualViewMode(mode) {
+      qualViewMode = mode;
+      const activeCls = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-white text-indigo-700 shadow-sm transition-all';
+      const idleCls = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition-all';
+
+      const btnPaper = document.getElementById('qualModePaper');
+      const btnAll = document.getElementById('qualModeAll');
+      const btnTabs = document.getElementById('qualModeTabs');
+      const tabsNav = document.getElementById('qualTabsNav');
+
+      if (btnPaper) btnPaper.className = mode === 'paper' ? activeCls : idleCls;
+      if (btnAll) btnAll.className = mode === 'all' ? activeCls : idleCls;
+      if (btnTabs) btnTabs.className = mode === 'tabs' ? activeCls : idleCls;
+
+      if (tabsNav) {
+        if (mode === 'tabs') tabsNav.classList.remove('hidden');
+        else tabsNav.classList.add('hidden');
+      }
+      renderQualClips();
+    }
+
+    function selectClip(clipId) {
+      activeClipId = clipId;
+      ['005', '004', '002', '001'].forEach(id => {
+        const tab = document.getElementById('clipTab' + id);
+        if (!tab) return;
+        tab.className = id === clipId
+          ? 'px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-indigo-600 text-white shadow-sm transition-all'
+          : 'px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-white text-slate-700 border border-slate-300 hover:border-indigo-400 transition-all';
+      });
+      renderQualClips();
+    }
+
+    function loadLocalPngFiles(fileList) {
+      const files = Array.from(fileList || []).filter(f => f.type === 'image/png' || /\.png$/i.test(f.name));
+      let matchedCount = 0;
+      files.forEach(file => {
+        const url = URL.createObjectURL(file);
+        const normalized = normalizeAssetName(file.name);
+        localObjectUrls[file.name] = url;
+        localObjectUrls[normalized] = url;
+        matchedCount++;
+      });
+      if (matchedCount > 0) {
+        const statusEl = document.getElementById('localPreviewStatus');
+        if (statusEl) {
+          statusEl.textContent = `Loaded ${matchedCount} local PNG(s) into Figure 1`;
+          statusEl.className = 'text-xs font-medium text-emerald-700';
+        }
+        renderQualClips();
+      }
+    }
+
+    function handleLocalPngUpload(event) {
+      loadLocalPngFiles(event.target.files);
+    }
+
+    function handleFigureDragOver(event) {
+      event.preventDefault();
+      const plate = document.getElementById('figureOnePlate');
+      if (plate) plate.classList.add('ring-2', 'ring-indigo-500', 'bg-indigo-50/20');
+    }
+
+    function handleFigureDragLeave(event) {
+      event.preventDefault();
+      const plate = document.getElementById('figureOnePlate');
+      if (plate) plate.classList.remove('ring-2', 'ring-indigo-500', 'bg-indigo-50/20');
+    }
+
+    function handleFigureDrop(event) {
+      event.preventDefault();
+      const plate = document.getElementById('figureOnePlate');
+      if (plate) plate.classList.remove('ring-2', 'ring-indigo-500', 'bg-indigo-50/20');
+      if (event.dataTransfer && event.dataTransfer.files) {
+        loadLocalPngFiles(event.dataTransfer.files);
+      }
+    }
+
+    // Lightbox Modal Controls
+    function openLightbox(src, caption) {
+      const modal = document.getElementById('lightboxModal');
+      document.getElementById('lightboxImg').src = src;
+      document.getElementById('lightboxCaption').textContent = caption;
+      modal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeLightbox(event) {
+      if (event && event.target !== event.currentTarget) return;
+      document.getElementById('lightboxModal').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeLightbox();
+    });
+
+    // ---------------------------------------------------------
+    // 4. Quickstart Code Tabs & Clipboard Copy
+    // ---------------------------------------------------------
+    let activeCodeTab = 'infer';
+
+    function selectCodeTab(tab) {
+      activeCodeTab = tab;
+      const btnInfer = document.getElementById('codeTabInfer');
+      const btnDit = document.getElementById('codeTabDit');
+      const blockInfer = document.getElementById('codeBlockInfer');
+      const blockDit = document.getElementById('codeBlockDit');
+
+      const activeCls = 'px-3 py-1.5 rounded-lg text-xs font-mono font-medium bg-indigo-600 text-white transition-colors';
+      const idleCls = 'px-3 py-1.5 rounded-lg text-xs font-mono font-medium text-slate-400 hover:text-slate-200 transition-colors';
+
+      if (tab === 'infer') {
+        btnInfer.className = activeCls;
+        btnDit.className = idleCls;
+        blockInfer.classList.remove('hidden');
+        blockDit.classList.add('hidden');
+      } else {
+        btnDit.className = activeCls;
+        btnInfer.className = idleCls;
+        blockDit.classList.remove('hidden');
+        blockInfer.classList.add('hidden');
+      }
+    }
+
+    function copyTextToClipboard(text, btnEl, defaultLabel) {
+      try {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+
+        if (btnEl) {
+          const span = btnEl.querySelector('span');
+          if (span) {
+            span.textContent = 'Copied!';
+            setTimeout(() => { span.textContent = defaultLabel; }, 1800);
+          }
+        }
+      } catch (err) {
+        console.error('Copy failed:', err);
+      }
+    }
+
+    function copyActiveCode(btnEl) {
+      const el = document.getElementById(activeCodeTab === 'infer' ? 'codeBlockInfer' : 'codeBlockDit');
+      if (el) copyTextToClipboard(el.innerText, btnEl, 'Copy Code');
+    }
+
+    function copyBibtex(btnEl) {
+      const el = document.getElementById('bibtexCode');
+      if (el) copyTextToClipboard(el.innerText, btnEl, 'Copy BibTeX');
+    }
+
+    // ---------------------------------------------------------
+    // 5. Bootstrapping on Page Load
+    // ---------------------------------------------------------
+    function bootstrapPage() {
+      initTrajectoryChart('spatial');
+      initGeneralizationChart('psnr');
+      renderQualClips();
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', bootstrapPage);
+    } else {
+      bootstrapPage();
+    }
+  </script>
+</body>
+</html>
